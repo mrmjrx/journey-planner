@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Route</title>
+    <style>
+        :root {
+            font-family: Arial sans-serif;
+        }
+    </style>
+</head>
+<body>
+<main id="content">
+    <em>Routing...</em>
+</main>
+
+<script>
+    const resolveRoute = (route) => {
+        return route["connections"].map(connection => {
+            const stopsHtml = Array.from(connection["all_stops"].entries().map((stop, i) => {
+                const elemType = (i === connection["board_at"] || i === connection["leave_at"]) ? "strong" : (i < connection["board_at"] || i > connection["leave_at"]) ? "em" : "p";
+                return `<li><${elemType}>${stop[1]} - ${stop[0]}</${elemType}></li>`;
+            })).join("\n");
+
+            const train_final_dest = connection["all_stops"].at(-1)[0];
+
+            return `<div>
+                <h2>${connection["operator"]} service to ${train_final_dest}</h2>
+                <ul>${stopsHtml}</ul>
+                </div>`;
+        }).join("<br />")
+    }
+
+    fetch("http://0.0.0.0:3000/api/route/4577/5663").then(resp => {
+        if (!resp.ok) {
+            throw resp.body;
+        }
+
+        return resp.json()
+    }).then(json => {
+        const contentElem = document.getElementById("content");
+
+        contentElem.innerHTML = (json["route"].map(resolveRoute)).join("\n")
+    })
+        .catch(e => {
+            const contentElem = document.getElementById("content");
+
+            contentElem.innerText = e
+
+        })
+</script>
+</body>
+</html>
